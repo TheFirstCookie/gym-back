@@ -10,7 +10,7 @@ export const checkoutRouter = Router();
 
 checkoutRouter.post(
   "/sessions",
-  // Every checkout holds stock for up to 30 minutes, so cap how often one visitor can start one.
+  // Starting checkout reserves stock, so cap how often one visitor can start one.
   rateLimit({ windowMs: 60_000, limit: 10, message: "Too many checkout attempts, try again in a minute" }),
   validate({ body: createCheckoutSchema }),
   optionalUser,

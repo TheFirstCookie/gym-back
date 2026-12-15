@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { supabase } from "../../src/lib/supabase.js";
 import { saveVariantsSchema } from "../../src/modules/admin-products/admin-products.schema.js";
 import { summarizeVariants } from "../../src/modules/variants/variants.mapper.js";
+import { variantsRepository } from "../../src/modules/variants/variants.repository.js";
 import type { VariantRow } from "../../src/modules/variants/variants.types.js";
 import { byItemName, itemLabel } from "../../src/utils/order-items.js";
 
@@ -26,6 +28,30 @@ describe("summarizeVariants", () => {
     // All hidden: still a variant product (it can't be bought on its own), just sold out.
     expect(summarizeVariants([row("S", 2000, false)], 1500)).toEqual({ hasVariants: true, priceMaxCents: 1500 });
   });
+});
+
+it("loads variants past the Supabase row limit", async () => {
+  const firstPage = Array.from({ length: 1_000 }, (_, index) => ({
+    ...row(String(index), 1_000),
+    product_id: String(Math.floor(index / 25)),
+  }));
+  const lastVariant = { ...row("last", 5_000), product_id: "40" };
+  const range = vi.fn((start: number, _end: number) => ({
+    throwOnError: async () => ({ data: start === 0 ? firstPage : [lastVariant] }),
+  }));
+  const query = {
+    select: () => query,
+    in: () => query,
+    order: () => query,
+    range,
+  };
+  vi.spyOn(supabase, "from").mockReturnValue(query as never);
+
+  const variants = await variantsRepository.listByProduct(Array.from({ length: 41 }, (_, index) => String(index)));
+
+  expect(range.mock.calls).toEqual([[0, 999], [1_000, 1_999]]);
+  expect(variants.size).toBe(41);
+  expect(variants.get("40")).toEqual([lastVariant]);
 });
 
 describe("order line names", () => {

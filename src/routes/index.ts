@@ -32,6 +32,11 @@ adminRouter.use("/uploads", adminUploadsRouter);
 /** Every versioned API route; mounted at /api/v1 in app.ts. */
 export const apiRouter = Router();
 
+apiRouter.use(["/account", "/admin", "/checkout", "/products/:slug/reviews/mine"], (_req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
+
 apiRouter.use(rateLimit({ windowMs: 60_000, limit: 180 }));
 apiRouter.use("/health", healthRouter);
 apiRouter.use("/categories", categoriesRouter);

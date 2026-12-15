@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { healthRepository } from "../../src/modules/health/health.repository.js";
+import { productsRepository } from "../../src/modules/products/products.repository.js";
 import { api } from "../helpers.js";
 
 describe("error responses", () => {
@@ -47,6 +48,21 @@ describe("GET /health", () => {
   });
 });
 
+describe("GET /products", () => {
+  it("returns pagination and skips the brand query only when requested", async () => {
+    vi.spyOn(productsRepository, "search").mockResolvedValue({ items: [], total: 0 });
+    const brands = vi.spyOn(productsRepository, "brandFacets").mockResolvedValue([]);
+
+    const withoutFacets = await api().get("/api/v1/products?facets=false");
+    expect(withoutFacets.status).toBe(200);
+    expect(withoutFacets.body.meta).toMatchObject({ facets: { brands: [] }, pagination: { total: 0 } });
+    expect(brands).not.toHaveBeenCalled();
+
+    expect((await api().get("/api/v1/products")).status).toBe(200);
+    expect(brands).toHaveBeenCalledOnce();
+  });
+});
+
 describe("security headers and CORS", () => {
   it("allows the storefront's origin and no other", async () => {
     vi.spyOn(healthRepository, "pingDatabase").mockResolvedValue(true);
@@ -62,4 +78,12 @@ describe("security headers and CORS", () => {
     const res = await api().get("/api/v1/health");
     expect(res.headers["x-content-type-options"]).toBe("nosniff");
   });
+
+  it.each(["/account/orders", "/admin/session/me", "/checkout/sessions/invalid", "/products/example/reviews/mine"])(
+    "prevents caches from storing %s",
+    async (path) => {
+      const res = await api().get(`/api/v1${path}`);
+      expect(res.headers["cache-control"]).toBe("private, no-store");
+    },
+  );
 });

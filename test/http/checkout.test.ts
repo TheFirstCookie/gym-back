@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { stripe } from "../../src/lib/stripe.js";
 import { checkoutGateway } from "../../src/modules/checkout/checkout.gateway.js";
 import { checkoutRepository } from "../../src/modules/checkout/checkout.repository.js";
 import type { PendingOrder } from "../../src/modules/checkout/checkout.types.js";
@@ -27,6 +28,16 @@ const pendingOrder: PendingOrder = {
     },
   ],
 };
+
+it("allows for request latency when setting Stripe's minimum checkout lifetime", async () => {
+  const create = vi.spyOn(stripe!.checkout.sessions, "create").mockResolvedValue({} as Stripe.Response<Stripe.Checkout.Session>);
+  const now = Date.now();
+
+  await checkoutGateway.createSession(pendingOrder);
+
+  const expiresAt = create.mock.calls[0]?.[0]?.expires_at ?? 0;
+  expect(expiresAt - Math.floor(now / 1_000)).toBeGreaterThan(30 * 60);
+});
 
 function fakeCheckout() {
   vi.spyOn(checkoutRepository, "releaseStaleOrders").mockResolvedValue(0);

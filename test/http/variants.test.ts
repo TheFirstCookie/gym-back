@@ -130,13 +130,13 @@ describe("PUT /admin/products/:id/variants", () => {
   });
 
   it("answers 404 for a product that doesn't exist", async () => {
-    vi.spyOn(adminProductsRepository, "findById").mockResolvedValue(null);
-    const save = vi.spyOn(adminProductsRepository, "write");
+    const read = vi.spyOn(adminProductsRepository, "findById");
+    vi.spyOn(adminProductsRepository, "write").mockResolvedValue(null);
 
     const res = await api().put(url).set(bearer("admin-token")).send(body);
 
     expect(res.status).toBe(404);
-    expect(save).not.toHaveBeenCalled();
+    expect(read).not.toHaveBeenCalled();
   });
 });
 

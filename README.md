@@ -255,7 +255,7 @@ How an order flows:
    transaction the database checks every product (and chosen variant) is active and in
    stock, **reserves the stock**, and saves a `pending` order with prices and variant names
    copied from the catalog (the client never sends prices).
-2. The API creates a Checkout session for that order (valid 30 minutes) and returns its
+2. The API creates a Checkout session for that order (valid about 30 minutes) and returns its
    `url`; the storefront redirects there.
 3. Stripe sends the shopper back to `STOREFRONT_URL/checkout/success?session_id=…`, or to
    `/cart?checkout=cancelled`, where the storefront calls `…/abandon` so the stock is
@@ -429,8 +429,8 @@ variant is renamed or removed. Products without variants work exactly as before.
 With a shopper's token (optional), the order is saved to their account and Stripe pre-fills
 their email; an invalid or expired token just means a guest checkout.
 
-Creating a session is limited to 10 per minute per IP, since each one holds stock for up to
-30 minutes. Cart problems come back as 409 with the cart line in `details` (`variant` is
+Creating a session is limited to 10 per minute per IP, since each one can hold stock for
+about 30 minutes. Cart problems come back as 409 with the cart line in `details` (`variant` is
 null for a product without variants): `insufficient_stock` (`{ slug, variant, available }`),
 `product_unavailable` (`{ slug, variant }`) or `variant_required` (`{ slug }`). Without
 Stripe keys the endpoint answers 503 `checkout_unavailable`.

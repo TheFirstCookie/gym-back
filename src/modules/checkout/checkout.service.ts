@@ -136,7 +136,7 @@ export const checkoutService = {
 
   /**
    * The shopper came back from Stripe without paying: close their session and put the
-   * stock back now, instead of holding it until Stripe expires the session (30 minutes).
+   * stock back now, instead of holding it until Stripe expires the session.
    * If they did pay after all (another tab), the payment is recorded instead.
    */
   async abandonCheckout(sessionId: string): Promise<OrderSummary> {

@@ -66,9 +66,8 @@ export const adminProductsService = {
    * stock their total (the database keeps both in step from then on).
    */
   async saveVariants(id: string, input: SaveVariantsInput): Promise<AdminProduct> {
-    // A clear 404 rather than a foreign-key error for a missing product.
-    await adminProductsService.getById(id);
-    await adminProductsRepository.write(id, {}, input.variants, input.expectedUpdatedAt);
+    const found = await adminProductsRepository.write(id, {}, input.variants, input.expectedUpdatedAt);
+    if (!found) throw notFound("Product not found");
     return adminProductsService.getById(id);
   },
 

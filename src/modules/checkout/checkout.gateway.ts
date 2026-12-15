@@ -8,8 +8,8 @@ import type { PendingOrder } from "./checkout.types.js";
 
 // The only place that talks to Stripe, like a repository is for the database.
 
-/** Stripe's minimum Checkout lifetime; reserved stock is released when it expires. */
-const SESSION_LIFETIME_SECONDS = 30 * 60;
+/** Leave room for network delays and retries above Stripe's 30-minute minimum. */
+const SESSION_LIFETIME_SECONDS = 31 * 60;
 
 // Where the shop ships. Stripe asks for an address in one of these during checkout.
 const SHIPPING_COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[] = [

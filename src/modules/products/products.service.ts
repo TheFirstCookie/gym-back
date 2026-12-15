@@ -16,7 +16,6 @@ export const productsService = {
   async list(query: ProductListQuery): Promise<ProductListResponse> {
     const filters = { category: query.category, query: query.q };
 
-    // Independent queries, so run them side by side.
     const [result, brandFacets] = await Promise.all([
       productsRepository.search({
         ...filters,
@@ -24,12 +23,12 @@ export const productsService = {
         sort: query.sort,
         status: "active",
         ...toLimitOffset(query),
-      }),
-      productsRepository.brandFacets(filters),
+      }).then(async ({ items, total }) => ({ data: await toSummaries(items), total })),
+      query.facets ? productsRepository.brandFacets(filters) : [],
     ]);
 
     return {
-      data: await toSummaries(result.items),
+      data: result.data,
       meta: {
         pagination: toPagination(query, result.total),
         facets: { brands: brandFacets },

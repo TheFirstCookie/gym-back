@@ -10,6 +10,7 @@ export const productListQuerySchema = paginationQuerySchema.extend({
   brand: repeatedQueryParam(slugSchema),
   q: searchQuerySchema,
   sort: productSortSchema,
+  facets: z.enum(["true", "false"]).default("true").transform((value) => value === "true"),
 });
 
 export const productParamsSchema = z.object({

@@ -24,9 +24,9 @@ function serialize(value: unknown): unknown {
 }
 
 function write(level: Level, message: string, context: Context = {}) {
-  message = String(serialize(message));
   if (LEVELS[level] < threshold) return;
 
+  message = String(serialize(message));
   const fields = Object.fromEntries(Object.entries(context).map(([key, value]) => [key, serialize(value)]));
   const print = level === "warn" || level === "error" ? console.error : console.log;
 
